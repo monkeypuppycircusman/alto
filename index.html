@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALTO — Violin · Viola</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap');
+
+:root {
+  --bg0:#090a0f;--bg1:#0e1018;--bg2:#141720;--bg3:#1c2030;--bg4:#252840;--bg5:#2e3250;
+  --panel:#0b0d14;
+  --border:#1e2232;--border2:#2a2e48;--border3:#3a4060;
+
+  /* Violin: warm crimson-gold */
+  --vn:#e85030;--vn2:#f07050;--vn3:#f8a080;--vn-dim:#4a1808;--vn-glow:#c04020;
+  /* Viola: cooler dusty rose-amber */
+  --va:#c07840;--va2:#d89860;--va3:#ecc090;--va-dim:#3a2808;--va-glow:#a06030;
+
+  --teal:#2dd4a0;--blue:#5aafff;--purple:#b080ff;
+  --cream:#d8d0b8;--ivory:#e8e0cc;
+  --text:#b8b4a0;--text2:#686460;--text3:#3c3830;--text4:#242018;
+
+  --mono:'DM Mono',monospace;
+  --serif:'Cormorant Garamond',serif;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#060708;display:flex;align-items:center;justify-content:center;min-height:100vh;font-family:var(--mono);padding:20px;}
+
+#plugin{
+  width:900px;
+  background:var(--bg0);
+  border-radius:12px;
+  border:1px solid var(--border2);
+  box-shadow:0 40px 120px rgba(0,0,0,.95),0 0 0 1px rgba(232,80,48,.04),inset 0 1px 0 rgba(255,255,255,.02);
+  overflow:hidden;
+}
+
+/* ── HEADER ── */
+#hdr{
+  background:linear-gradient(180deg,#161020 0%,#0b0d14 100%);
+  border-bottom:1px solid var(--border);
+  height:54px;display:flex;align-items:center;padding:0 24px;gap:16px;
+  position:relative;
+}
+#hdr::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent 5%,var(--vn-dim) 30%,var(--va-dim) 70%,transparent 95%);opacity:.7;}
+
+.logo-block{display:flex;flex-direction:column;gap:1px;}
+#logo{font-family:var(--serif);font-size:24px;font-weight:500;font-style:italic;letter-spacing:4px;
+  background:linear-gradient(120deg,var(--vn2),var(--va2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+#logo-sub{font-family:var(--mono);font-size:8px;letter-spacing:3px;color:var(--text3);text-transform:uppercase;}
+
+/* String type */
+#str-type-sel{display:flex;background:var(--bg2);border:1px solid var(--border2);border-radius:4px;overflow:hidden;}
+.str-btn{font-family:var(--mono);font-size:8px;letter-spacing:1px;text-transform:uppercase;padding:5px 10px;cursor:pointer;color:var(--text3);background:transparent;border:none;transition:all .12s;}
+.str-btn:hover{color:var(--text);}
+.str-btn.active{background:var(--bg4);color:var(--cream);}
+
+/* Mode */
+#mode-sel{display:flex;background:var(--bg2);border:1px solid var(--border2);border-radius:4px;overflow:hidden;}
+.mode-btn{font-family:var(--mono);font-size:8px;letter-spacing:1px;text-transform:uppercase;padding:5px 10px;cursor:pointer;color:var(--text3);background:transparent;border:none;transition:all .12s;}
+.mode-btn:hover{color:var(--text);}
+.mode-btn.active{background:var(--bg4);color:var(--vn2);}
+
+#hdr-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+#note-disp{font-family:var(--mono);font-size:11px;color:var(--vn2);background:var(--bg0);border:1px solid var(--border);border-radius:4px;padding:3px 10px;min-width:58px;text-align:center;}
+#power-led{width:8px;height:8px;border-radius:50%;background:var(--text4);cursor:pointer;transition:all .2s;flex-shrink:0;}
+#power-led.on{background:var(--teal);box-shadow:0 0 6px var(--teal),0 0 14px rgba(45,212,160,.35);}
+
+/* ── BODY ── */
+#body{padding:16px 22px 22px;display:flex;flex-direction:column;gap:12px;}
+
+/* ── VIS ROW ── */
+#vis-row{display:flex;gap:12px;}
+
+/* String visualiser — shared bow canvas */
+#bow-section{
+  flex:1;background:var(--panel);border:1px solid var(--border);border-radius:8px;
+  padding:12px 14px;display:flex;flex-direction:column;gap:8px;
+}
+#bow-section-title{font-size:8px;letter-spacing:2px;color:var(--text3);text-transform:uppercase;}
+#bow-canvas{display:block;width:100%;border-radius:4px;background:var(--bg0);border:1px solid var(--border);}
+#contact-row{display:flex;align-items:center;gap:8px;}
+.contact-label{font-size:8px;color:var(--text3);letter-spacing:1px;width:64px;flex-shrink:0;}
+#contact-slider{flex:1;-webkit-appearance:none;height:3px;background:var(--bg4);border-radius:2px;outline:none;cursor:pointer;}
+#contact-slider::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--cream);border:1px solid var(--vn2);box-shadow:0 0 6px rgba(240,112,80,.4);}
+#contact-val{font-size:9px;color:var(--vn2);min-width:36px;text-align:right;}
+
+/* Instrument bodies canvas */
+#bodies-canvas{display:block;flex-shrink:0;border-radius:4px;}
+
+/* Scope */
+#scope-wrap{width:120px;flex-shrink:0;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px;}
+#scope-title{font-size:8px;letter-spacing:2px;color:var(--text3);text-transform:uppercase;}
+#scope-canvas{display:block;border-radius:3px;background:var(--bg0);border:1px solid var(--border);}
+
+/* ── INSTRUMENT STRIPS ── */
+#strips-row{display:flex;gap:10px;}
+
+.instr-strip{
+  flex:1;border-radius:8px;border:1px solid var(--border);overflow:hidden;
+  background:var(--panel);
+}
+.instr-strip.violin{border-color:var(--vn-dim);}
+.instr-strip.viola {border-color:var(--va-dim);}
+
+.strip-hdr{
+  padding:7px 14px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+}
+.strip-hdr.violin{background:linear-gradient(90deg,rgba(74,24,8,.5),transparent);}
+.strip-hdr.viola {background:linear-gradient(90deg,rgba(58,40,8,.5),transparent);}
+
+.strip-title{font-family:var(--serif);font-size:16px;font-style:italic;font-weight:400;letter-spacing:2px;}
+.strip-title.violin{color:var(--vn2);}
+.strip-title.viola {color:var(--va2);}
+.strip-sub{font-family:var(--mono);font-size:8px;letter-spacing:2px;color:var(--text3);text-transform:uppercase;}
+
+.strip-enable{width:22px;height:12px;background:var(--bg4);border:1px solid var(--border2);border-radius:6px;cursor:pointer;position:relative;transition:background .15s;margin-left:auto;flex-shrink:0;}
+.strip-enable.on.violin{background:var(--vn-dim);border-color:var(--vn);}
+.strip-enable.on.viola {background:var(--va-dim);border-color:var(--va);}
+.strip-enable::after{content:'';position:absolute;width:8px;height:8px;background:var(--text3);border-radius:50%;top:1px;left:1px;transition:all .15s;}
+.strip-enable.on::after{left:11px;background:var(--cream);}
+
+.strip-body{padding:12px 14px;display:flex;flex-direction:column;gap:10px;}
+.knob-row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;}
+.kg{display:flex;flex-direction:column;align-items:center;gap:3px;}
+canvas.knob{display:block;cursor:ns-resize;}
+.kl{font-family:var(--mono);font-size:7px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);text-align:center;}
+.kv{font-family:var(--mono);font-size:8px;color:var(--text2);text-align:center;min-width:30px;}
+
+/* Mix row */
+.mix-row{display:flex;align-items:center;gap:8px;padding-top:6px;border-top:1px solid var(--border);}
+.mix-label{font-size:8px;color:var(--text3);letter-spacing:1px;width:28px;}
+.mix-slider{flex:1;-webkit-appearance:none;height:2px;border-radius:2px;outline:none;cursor:pointer;}
+.mix-slider.violin{background:var(--vn-dim);}
+.mix-slider.viola {background:var(--va-dim);}
+.mix-slider::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;border-radius:50%;}
+#vn-vol-slider::-webkit-slider-thumb{background:var(--vn2);}
+#va-vol-slider::-webkit-slider-thumb{background:var(--va2);}
+.mix-val{font-size:8px;min-width:26px;text-align:right;}
+.mix-val.violin{color:var(--vn2);}
+.mix-val.viola {color:var(--va2);}
+#vn-pan-slider::-webkit-slider-thumb{background:var(--vn2);}
+#va-pan-slider::-webkit-slider-thumb{background:var(--va2);}
+
+/* ── KEYBOARD ── */
+#kb-section{background:var(--panel);border:1px solid var(--border);border-radius:8px;}
+.sec-hdr{background:var(--bg2);border-bottom:1px solid var(--border);padding:5px 14px;display:flex;align-items:center;gap:8px;}
+.sec-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.sec-title{font-family:var(--mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);}
+
+#keyboard{display:flex;height:72px;border-radius:4px;overflow:hidden;border:1px solid var(--border);position:relative;}
+.key{position:relative;cursor:pointer;flex-shrink:0;transition:background .04s;}
+.key.white{background:linear-gradient(180deg,#1c1c28 0%,#141420 100%);border-right:1px solid var(--border);flex:1;z-index:1;}
+.key.white:hover{background:linear-gradient(180deg,#2a2a38 0%,#1e1e2c 100%);}
+.key.white.active{background:linear-gradient(180deg,var(--vn2) 0%,var(--vn) 100%) !important;}
+.key.black{background:linear-gradient(180deg,#080810 0%,#101018 100%);position:absolute;width:60%;height:58%;top:0;z-index:2;border-radius:0 0 3px 3px;border:1px solid var(--border2);border-top:none;}
+.key.black:hover{background:linear-gradient(180deg,#181820 0%,#1c1c28 100%);}
+.key.black.active{background:linear-gradient(180deg,var(--vn-dim) 0%,#280808 100%) !important;}
+.key-lbl{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:7px;color:var(--text3);pointer-events:none;}
+.key.active .key-lbl{color:rgba(0,0,0,.7);}
+
+#oct-wheel-outer{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;}
+#oct-wheel{width:34px;height:72px;background:var(--bg0);border:1px solid var(--border2);border-radius:4px;overflow:hidden;cursor:ns-resize;position:relative;user-select:none;}
+#oct-wheel-inner{position:absolute;top:0;left:0;right:0;transition:transform .14s cubic-bezier(.22,.68,0,1.2);}
+.ow-slot{height:18px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:8px;letter-spacing:1px;color:var(--text3);border-bottom:1px solid var(--border);flex-shrink:0;}
+.ow-slot.cur{color:var(--vn2);background:rgba(232,80,48,.08);border-color:var(--vn-dim);}
+#oct-wheel::before,#oct-wheel::after{content:'';position:absolute;left:0;right:0;height:16px;z-index:2;pointer-events:none;}
+#oct-wheel::before{top:0;background:linear-gradient(to bottom,var(--bg0),transparent);}
+#oct-wheel::after{bottom:0;background:linear-gradient(to top,var(--bg0),transparent);}
+#oct-lbl{font-family:var(--mono);font-size:8px;letter-spacing:1px;color:var(--text3);text-transform:uppercase;}
+
+/* Footer */
+#footer{background:var(--bg1);border-top:1px solid var(--border);padding:5px 22px;display:flex;align-items:center;gap:18px;}
+.fstat{font-family:var(--mono);font-size:8px;letter-spacing:1px;color:var(--text3);}
+.fstat span{color:var(--text2);}
+
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--bg0);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+</style>
+</head>
+<body>
+<div id="plugin">
+
+<!-- HEADER -->
+<div id="hdr">
+  <div class="logo-block">
+    <div id="logo">ALTO</div>
+    <div id="logo-sub">Violin · Viola</div>
+  </div>
+
+  <div id="str-type-sel">
+    <button class="str-btn" data-type="gut">GUT</button>
+    <button class="str-btn active" data-type="synthetic">SYNTH</button>
+    <button class="str-btn" data-type="steel">STEEL</button>
+  </div>
+
+  <div id="mode-sel">
+    <button class="mode-btn active" data-mode="arco">ARCO</button>
+    <button class="mode-btn" data-mode="pizz">PIZZ</button>
+    <button class="mode-btn" data-mode="spiccato">SPICC</button>
+    <button class="mode-btn" data-mode="harmonics">HARM</button>
+    <button class="mode-btn" data-mode="colLegno">COL LEGNO</button>
+  </div>
+
+  <div id="hdr-right">
+    <div id="note-disp">—</div>
+    <div id="power-led" class="on"></div>
+  </div>
+</div>
+
+<div id="body">
+
+  <!-- VIS ROW -->
+  <div id="vis-row">
+
+    <!-- Instrument bodies -->
+    <canvas id="bodies-canvas" width="170" height="120"></canvas>
+
+    <!-- Bow visualiser -->
+    <div id="bow-section">
+      <div id="bow-section-title">String Excitation</div>
+      <canvas id="bow-canvas" height="48"></canvas>
+      <div id="contact-row">
+        <div class="contact-label">SUL PONT ←→ TASTO</div>
+        <input type="range" id="contact-slider" min="0" max="1" step="0.01" value="0.45">
+        <div id="contact-val">MED</div>
+      </div>
+    </div>
+
+    <!-- Scope -->
+    <div id="scope-wrap">
+      <div id="scope-title">Scope</div>
+      <canvas id="scope-canvas" width="100" height="94"></canvas>
+    </div>
+
+  </div>
+
+  <!-- INSTRUMENT STRIPS -->
+  <div id="strips-row">
+
+    <!-- VIOLIN -->
+    <div class="instr-strip violin">
+      <div class="strip-hdr violin">
+        <div>
+          <div class="strip-title violin">Violin</div>
+          <div class="strip-sub">G3 · D4 · A4 · E5</div>
+        </div>
+        <div class="strip-enable on violin" id="vn-enable" title="Enable violin"></div>
+      </div>
+      <div class="strip-body">
+        <div class="knob-row">
+          <div class="kg">
+            <canvas class="knob" id="vn-pressure" width="50" height="50" data-min="0.1" data-max="1" data-val="0.48" data-color="#f07050"></canvas>
+            <div class="kl">Pressure</div><div class="kv" id="v-vn-pressure">0.48</div>
+          </div>
+          <div class="kg">
+            <canvas class="knob" id="vn-speed" width="50" height="50" data-min="0.1" data-max="1" data-val="0.62" data-color="#f07050"></canvas>
+            <div class="kl">Speed</div><div class="kv" id="v-vn-speed">0.62</div>
+          </div>
+          <div class="kg">
+            <canvas class="knob" id="vn-rosin" width="50" height="50" data-min="0" data-max="1" data-val="0.28" data-color="#d4a820"></canvas>
+            <div class="kl">Rosin</div><div class="kv" id="v-vn-rosin">0.28</div>
+          </div>
+          <div class="kg">
+            <canvas class="knob" id="vn-vibdepth" width="50" height="50" data-min="0" data-max="60" data-val="22" data-color="#5aafff"></canvas>
+            <div class="kl">Vib Depth</div><div class="kv" id="v-vn-vibdepth">22</div>
+          </div>
+          <div class="kg">
+            <canvas class="knob" id="vn-vibrate" width="50" height="50" data-min="1" data-max="12" data-val="6.5" data-color="#5aafff"></canvas>
+            <div class="kl">Vib Rate</div><div class="kv" id="v-vn-vibrate">6.5</div>
+          </div>
+          <div class="kg">
+            <canvas class="knob" id="vn-vibdelay" width="50" height="50" data-min="0" data-max="2" data-val="0.25" data-color="#5aafff"></canvas>
+            <div class="kl">Vib Delay</div><div class="kv" id="v-vn-vibdelay">0.25</div>
+          </div>
+          <div class="kg">
+            <canvas class="knob" id="vn-attack" width="50" height="50" data-min="0.005" data-max="2" data-val="0.04" data-color="#e85030"></canvas>
+            <div class="kl">Attack</div><div class="kv" id="v-vn-attack">0.04</div>
+          </div>
+          <div class="kg">
+            <canvas class="knob" id="vn-release" width="50" height="50" data-min="0.05" data-max="4" data-val="0.4" data-color="#e85030"></canvas>
+            <div class="kl">Release</div><div class="kv" id="v-vn-release">0.40</div>
+          </div>
+          <div class="kg">
+            <canvas class="knob" id="vn-body" width="50" height="50" data-min="0" data-max="1" data-val="0.45" data-color="#f8a080"></canvas>
+            <div class="kl">Body</div><div class="kv" id="v-vn-body">0.45</div>
+          </div>
+        </div>
+        <div class="mix-row">
+          <div class="mix-label">VOL</div>
+          <input type="range" class="mix-slider violin" id="vn-vol-slider" min="0" max="1" step="0.01" value="0.8">
+          <div class="mix-val violin" id="vn-vol-val">0.80</div>
+          <div class="mix-label" style="margin-left:8px;">PAN</div>
+          <input type="range" class="mix-slider violin" id="vn-pan-slider" min="-1" max="1" step="0.01" value="-0.35">
+          <div class="mix-val violin" id="vn-pan-val">L35</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIOLA -->
+    <div class="instr-strip viola">
+      <div class="strip-hdr viola">
+        <div>
+          <div class="strip-title viola">Viola</div>
+          <div class="strip-sub">C3 · G3 · D4 · A4</div>
+        </div>
+        <div class="strip-enable on viola" id="va-enable" title="Enable viola"></div>
+      </div>
+      <div class="strip-body">
+        <div class="knob-row">
+          <div class="kg">
+            <canvas class="knob" id="va-pressure" width="50" height="50" data-min="0.1" data-max="1" data-val="0.55" data-color="#d89860"></canvas>
+            <div class="kl">Pressure</div><div class="kv" id="v-va-pressure">0.55</div>
+          </div>
+          <div class="kg">
+            <canvas class="knob" id="va-speed" width="50" height="50" data-min="0.1" data-max="1" data-val="0.5" data-color="#d89860"></canvas>
+            <div class="kl">Speed</div><div class="kv" id="v-va-speed">0.50</div>
+          </div>
+          <div class="kg">
+            <canvas class="knob" id="va-rosin" width="50" height="50" data-min="0" data-max="1" data-val="0.32" data-color="#d4a820"></canvas>
+            <div class="kl">Rosin</div><div class="kv" id="v-va-rosin">0.32</div>
+          </div>
+          <div class="kg">
+            <canvas class="knob" id="va-vibdepth" width="50" height="50" data-min="0" data-max="50" data-val="16" data-color="#5aafff"></canvas>
+            <div class="kl">Vib Depth</div><div class="kv" id="v-va-vibdepth">16</div>
+          </div>
+          <div class="kg">
+            <canvas class="knob" id="va-vibrate" width="50" height="50" data-min="1" data-max="12" data-val="5.5" data-color="#5aafff"></canvas>
+            <div class="kl">Vib Rate</div><div class="kv" id="v-va-vibrate">5.5</div>
+          </div>
+          <div class="kg">
+            <canvas class="knob" id="va-vibdelay" width="50" height="50" data-min="0" data-max="2" data-val="0.35" data-color="#5aafff"></canvas>
+            <div class="kl">Vib Delay</div><div class="kv" id="v-va-vibdelay">0.35</div>
+          </div>
+          <div class="kg">
+            <canvas class="knob" id="va-attack" width="50" height="50" data-min="0.005" data-max="2" data-val="0.07" data-color="#c07840"></canvas>
+            <div class="kl">Attack</div><div class="kv" id="v-va-attack">0.07</div>
+          </div>
+          <div class="kg">
+            <canvas class="knob" id="va-release" width="50" height="50" data-min="0.05" data-max="4" data-val="0.55" data-color="#c07840"></canvas>
+            <div class="kl">Release</div><div class="kv" id="v-va-release">0.55</div>
+          </div>
+          <div class="kg">
+            <canvas class="knob" id="va-body" width="50" height="50" data-min="0" data-max="1" data-val="0.6" data-color="#ecc090"></canvas>
+            <div class="kl">Body</div><div class="kv" id="v-va-body">0.60</div>
+          </div>
+        </div>
+        <div class="mix-row">
+          <div class="mix-label">VOL</div>
+          <input type="range" class="mix-slider viola" id="va-vol-slider" min="0" max="1" step="0.01" value="0.75">
+          <div class="mix-val viola" id="va-vol-val">0.75</div>
+          <div class="mix-label" style="margin-left:8px;">PAN</div>
+          <input type="range" class="mix-slider viola" id="va-pan-slider" min="-1" max="1" step="0.01" value="0.3">
+          <div class="mix-val viola" id="va-pan-val">R30</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- KEYBOARD -->
+  <div id="kb-section">
+    <div class="sec-hdr">
+      <div class="sec-dot" style="background:var(--text3);"></div>
+      <div class="sec-title">Keyboard — ASDFGHJK / WETYUOP · Z/X octave</div>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+        <div style="font-family:var(--mono);font-size:8px;color:var(--text3);">HALL</div>
+        <input type="range" id="rev-wet" min="0" max="1" step="0.01" value="0.35" style="-webkit-appearance:none;height:2px;width:80px;background:var(--border2);border-radius:2px;outline:none;cursor:pointer;">
+        <style>#rev-wet::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;border-radius:50%;background:var(--teal);}</style>
+        <div style="font-family:var(--mono);font-size:8px;color:var(--teal);min-width:28px;" id="rev-wet-val">0.35</div>
+      </div>
+    </div>
+    <div style="padding:10px 14px 12px;display:flex;gap:8px;align-items:center;">
+      <div id="oct-wheel-outer">
+        <div id="oct-wheel"><div id="oct-wheel-inner"></div></div>
+        <div id="oct-lbl">OCT</div>
+      </div>
+      <div id="keyboard" style="flex:1;"></div>
+    </div>
+  </div>
+
+</div><!-- /body -->
+
+<div id="footer">
+  <div class="fstat">ENGINE <span>PHYSICAL MODEL</span></div>
+  <div class="fstat">MODE <span id="fstat-mode">ARCO</span></div>
+  <div class="fstat">STRING <span id="fstat-string">SYNTHETIC</span></div>
+  <div class="fstat">VN <span id="fstat-vn">ON</span></div>
+  <div class="fstat">VA <span id="fstat-va">ON</span></div>
+  <div class="fstat" style="margin-left:auto;">VOID INSTRUMENTS v1.0</div>
+</div>
+
+</div><!-- /plugin -->
+
+<script>
+// ══════════════════════════════════════════════════
+// ALTO — Violin + Viola Physical Model Engine
+// ══════════════════════════════════════════════════
+
+let ctx = null, masterGain, reverbConv, reverbWet, reverbDry, analyser;
+let graphBuilt = false, powered = true;
+
+function getCtx() {
+  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+
+// ── String type profiles ──
+const STRING_TYPES = {
+  gut:       { warmth:0.85, noiseAmt:0.20, bowResp:0.65, cutoff:3200, scrapeFreq:600,  name:'GUT' },
+  synthetic: { warmth:0.60, noiseAmt:0.10, bowResp:0.5,  cutoff:5500, scrapeFreq:900,  name:'SYNTHETIC' },
+  steel:     { warmth:0.30, noiseAmt:0.05, bowResp:0.32, cutoff:9000, scrapeFreq:1400, name:'STEEL' },
+};
+
+// ── Instrument profiles ──
+// Defines the body resonance map and tuning offset for each instrument
+const INSTRUMENTS = {
+  violin: {
+    label: 'Violin',
+    color: '#f07050',
+    // Body resonance peaks (Hz, Q, gain)
+    bodyModes: [{f:290,q:6,g:5},{f:430,q:5,g:5},{f:580,q:4,g:4},{f:900,q:3,g:3.5},{f:1400,q:2.5,g:2.5}],
+    // Octave offset relative to keyboard base (violin is ~octave+ above viola)
+    octOffset: 12,
+    // Bow noise character: thinner, more metallic
+    noiseBandQ: 1.2,
+    // String jitter: violinists have slightly faster bow
+    jitterHz: 4.5,
+    warmthFreq: 280,
+    // Pizzicato pluck decay
+    pizzDecay: 0.4,
+  },
+  viola: {
+    label: 'Viola',
+    color: '#d89860',
+    bodyModes: [{f:220,q:5,g:6},{f:320,q:5,g:6},{f:480,q:4,g:5},{f:720,q:3,g:4},{f:1100,q:2.5,g:3}],
+    octOffset: 0,
+    noiseBandQ: 0.9,
+    jitterHz: 3.8,
+    warmthFreq: 240,
+    pizzDecay: 0.55,
+  },
+};
+
+// ── Play mode ──
+const MODES = {
+  arco:      { waveType:'sawtooth', subOct:false, gateShort:false, harmonicOct:false, attackMult:1,   noiseMult:1,   bodyQMult:1 },
+  pizz:      { waveType:'triangle', subOct:false, gateShort:true,  harmonicOct:false, attackMult:0.1, noiseMult:0.05,bodyQMult:0.5 },
+  spiccato:  { waveType:'sawtooth', subOct:false, gateShort:true,  harmonicOct:false, attackMult:0.3, noiseMult:0.6, bodyQMult:1.2 },
+  harmonics: { waveType:'sine',     subOct:false, gateShort:false, harmonicOct:true,  attackMult:1.2, noiseMult:0.3, bodyQMult:2.5 },
+  colLegno:  { waveType:'square',   subOct:true,  gateShort:false, harmonicOct:false, attackMult:0.4, noiseMult:1.8, bodyQMult:0.7 },
+};
+
+let stringType  = 'synthetic';
+let playMode    = 'arco';
+let contactPt   = 0.45;   // 0=ponticello 1=tasto
+let octave      = 4;      // base octave for keyboard
+
+// Per-instrument enabled state
+const instrEnabled = { violin: true, viola: true };
+
+// Per-instrument live params (knob values live here)
+const P = {
+  violin: { pressure:0.48, speed:0.62, rosin:0.28, vibDepth:22, vibRate:6.5, vibDelay:0.25, attack:0.04, release:0.4, body:0.45, vol:0.8,  pan:-0.35 },
+  viola:  { pressure:0.55, speed:0.5,  rosin:0.32, vibDepth:16, vibRate:5.5, vibDelay:0.35, attack:0.07, release:0.55,body:0.6,  vol:0.75, pan:0.3  },
+};
+
+// Active voice map: noteNum → { violin: voiceData|null, viola: voiceData|null }
+const activeVoices = new Map();
+
+// ── Audio graph ──
+function buildGraph() {
+  if (graphBuilt) return; graphBuilt = true;
+  const c = getCtx();
+  masterGain = c.createGain(); masterGain.gain.value = 1;
+  analyser   = c.createAnalyser(); analyser.fftSize = 1024;
+  reverbConv = c.createConvolver(); buildReverb();
+  reverbWet  = c.createGain(); reverbWet.gain.value = 0.35;
+  reverbDry  = c.createGain(); reverbDry.gain.value = 0.82;
+  masterGain.connect(reverbDry);
+  masterGain.connect(reverbConv); reverbConv.connect(reverbWet);
+  reverbDry.connect(analyser); reverbWet.connect(analyser);
+  analyser.connect(c.destination);
+}
+
+function buildReverb() {
+  const c = getCtx(), sr = c.sampleRate;
+  const wet = parseFloat(document.getElementById('rev-wet').value);
+  const len = Math.floor(sr * (1.2 + wet * 4));
+  const buf = c.createBuffer(2, len, sr);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = buf.getChannelData(ch);
+    for (let i = 0; i < len; i++) {
+      const t = i / len;
+      d[i] = (Math.random()*2-1) * Math.pow(1-t,1.05) * (ch ? 0.94 : 1);
+    }
+  }
+  reverbConv.buffer = buf;
+}
+
+// ── Core synthesis engine ──
+// Shared physical model, parameterised by instrument profile + player params
+function buildStringVoice(c, freq, instrKey, now) {
+  const instr  = INSTRUMENTS[instrKey];
+  const p      = P[instrKey];
+  const sp     = STRING_TYPES[stringType];
+  const mp     = MODES[playMode];
+
+  // Frequency with octave offset
+  const baseFreq = freq * Math.pow(2, instr.octOffset / 12);
+  // Harmonics mode: play flageolet (2nd harmonic)
+  const playFreq = mp.harmonicOct ? baseFreq * 2 : baseFreq;
+
+  // ── Oscillator stack ──
+  const osc1 = c.createOscillator();
+  osc1.type = mp.waveType;
+  osc1.frequency.value = playFreq;
+
+  // Slight detune second osc for string chorus / doubling effect
+  const osc2 = c.createOscillator();
+  osc2.type = mp.waveType;
+  osc2.frequency.value = playFreq;
+  osc2.detune.value = 1.2;
+
+  // Sub octave for col legno
+  const osc3 = c.createOscillator();
+  osc3.type = 'square';
+  osc3.frequency.value = playFreq * (mp.subOct ? 0.5 : 1);
+
+  const g1 = c.createGain(); g1.gain.value = 0.52;
+  const g2 = c.createGain(); g2.gain.value = 0.28;
+  const g3 = c.createGain(); g3.gain.value = mp.subOct ? 0.3 : 0.06;
+  osc1.connect(g1); osc2.connect(g2); osc3.connect(g3);
+
+  const preMix = c.createGain(); preMix.gain.value = 0.42;
+  g1.connect(preMix); g2.connect(preMix); g3.connect(preMix);
+
+  // ── Bow noise ──
+  const noiseLen = c.sampleRate * 2;
+  const nBuf = c.createBuffer(1, noiseLen, c.sampleRate);
+  const nd = nBuf.getChannelData(0);
+  for (let i = 0; i < noiseLen; i++) nd[i] = Math.random()*2-1;
+  const nSrc = c.createBufferSource(); nSrc.buffer = nBuf; nSrc.loop = true;
+
+  // Noise spectrum: ponticello = harsh HF, tasto = muffled
+  const nHpf = c.createBiquadFilter(); nHpf.type='highpass';
+  nHpf.frequency.value = 300 + (1-contactPt) * 2800;
+  const nBpf = c.createBiquadFilter(); nBpf.type='bandpass';
+  nBpf.frequency.value = sp.scrapeFreq * (0.6 + (1-contactPt) * 0.8);
+  nBpf.Q.value = instr.noiseBandQ;
+  const nLpf = c.createBiquadFilter(); nLpf.type='lowpass';
+  nLpf.frequency.value = sp.cutoff * (0.35 + contactPt * 0.65);
+  const nGain = c.createGain();
+  nGain.gain.value = (sp.noiseAmt + p.rosin * 0.12) * p.pressure * 0.22 * mp.noiseMult;
+  nSrc.connect(nHpf); nHpf.connect(nBpf); nBpf.connect(nLpf); nLpf.connect(nGain);
+
+  // ── Attack scrape ──
+  const scrLen = Math.floor(c.sampleRate * (mp.attackMult < 0.5 ? 0.015 : 0.05));
+  const scBuf = c.createBuffer(1, scrLen, c.sampleRate);
+  const sc = scBuf.getChannelData(0);
+  for (let i = 0; i < scrLen; i++) sc[i] = (Math.random()*2-1) * Math.pow(1-i/scrLen, 2);
+  const scSrc = c.createBufferSource(); scSrc.buffer = scBuf;
+  const scFilt = c.createBiquadFilter(); scFilt.type='bandpass';
+  scFilt.frequency.value = sp.scrapeFreq * 1.4; scFilt.Q.value = 0.7;
+  const scGain = c.createGain(); scGain.gain.value = (p.rosin * 0.45 + 0.1) * mp.noiseMult;
+  scSrc.connect(scFilt); scFilt.connect(scGain);
+
+  // ── Body resonance filter bank ──
+  const bodyAmt = p.body * (0.25 + contactPt * 0.75);
+  const bodyFilts = instr.bodyModes.map(({f,q,g}) => {
+    const filt = c.createBiquadFilter();
+    filt.type = 'peaking';
+    filt.frequency.value = f;
+    filt.Q.value = q * mp.bodyQMult;
+    filt.gain.value = g * bodyAmt * (sp.warmth + 0.2);
+    return filt;
+  });
+
+  // Warmth shelf
+  const warmth = c.createBiquadFilter(); warmth.type='lowshelf';
+  warmth.frequency.value = instr.warmthFreq;
+  warmth.gain.value = (sp.warmth + P[instrKey].body * 0.3 - 0.5) * 7;
+
+  // Contact LPF
+  const ctLpf = c.createBiquadFilter(); ctLpf.type='lowpass';
+  ctLpf.frequency.value = 700 + (1-contactPt) * (sp.cutoff - 700);
+  ctLpf.Q.value = 0.55;
+
+  // ── Jitter LFO (micro-pitch variation between strokes) ──
+  const jitterLFO = c.createOscillator(); jitterLFO.type='sine';
+  jitterLFO.frequency.value = instr.jitterHz + Math.random()*1.5;
+  const jitterGain = c.createGain(); jitterGain.gain.value = 2.5;
+  jitterLFO.connect(jitterGain); jitterGain.connect(osc1.detune); jitterGain.connect(osc2.detune);
+
+  // ── Vibrato LFO ──
+  const vibLFO = c.createOscillator(); vibLFO.type='sine';
+  vibLFO.frequency.value = p.vibRate + (Math.random()-0.5)*0.4;
+  const vibGain = c.createGain();
+  vibGain.gain.setValueAtTime(0, now);
+  vibGain.gain.linearRampToValueAtTime(0, now + p.vibDelay + Math.random()*0.15);
+  vibGain.gain.linearRampToValueAtTime(p.vibDepth, now + p.vibDelay + 0.5);
+  vibLFO.connect(vibGain); vibGain.connect(osc1.detune); vibGain.connect(osc2.detune);
+
+  // ── Panner ──
+  const panner = c.createStereoPanner ? c.createStereoPanner() : null;
+  if (panner) panner.pan.value = p.pan;
+
+  // ── Envelope ──
+  const envGain = c.createGain();
+  const attTime = p.attack * mp.attackMult / (p.speed * 0.8 + 0.2);
+  const peakVol = p.vol * (0.8 + p.pressure * 0.4);
+  envGain.gain.setValueAtTime(0, now);
+  envGain.gain.linearRampToValueAtTime(peakVol, now + attTime);
+  // Pizz/spiccato: auto-decay
+  if (mp.gateShort) {
+    const decT = instrKey === 'violin' ? 0.3 : 0.45;
+    envGain.gain.exponentialRampToValueAtTime(0.001, now + attTime + decT);
+  } else {
+    envGain.gain.linearRampToValueAtTime(peakVol * 0.93, now + attTime + 0.06);
+  }
+
+  // ── Wire signal chain ──
+  let sig = preMix;
+  bodyFilts.forEach(f => { sig.connect(f); sig = f; });
+  sig.connect(warmth); warmth.connect(ctLpf);
+  nGain.connect(ctLpf); scGain.connect(ctLpf);
+  ctLpf.connect(envGain);
+
+  if (panner) { envGain.connect(panner); panner.connect(masterGain); }
+  else { envGain.connect(masterGain); }
+
+  // ── Start ──
+  [osc1,osc2,osc3,nSrc,jitterLFO,vibLFO].forEach(n => n.start(now));
+  scSrc.start(now); scSrc.stop(now + 0.08);
+
+  return { osc1,osc2,osc3,nSrc,jitterLFO,vibLFO,envGain,ctLpf,panner,freq:playFreq };
+}
+
+function noteToFreq(n) { return 440 * Math.pow(2,(n-69)/12); }
+
+// ── Play / stop ──
+function playNote(noteNum) {
+  if (!powered) return;
+  if (!masterGain) buildGraph();
+  stopNote(noteNum, true);
+  const c = getCtx(), now = c.currentTime;
+
+  // Viola onset offset: slightly behind violin (10–30ms), humanises the ensemble
+  const vaOffset = 0.01 + Math.random() * 0.02;
+
+  const voices = {};
+  if (instrEnabled.violin) voices.violin = buildStringVoice(c, noteToFreq(noteNum), 'violin', now);
+  if (instrEnabled.viola)  voices.viola  = buildStringVoice(c, noteToFreq(noteNum), 'viola',  now + vaOffset);
+  activeVoices.set(noteNum, voices);
+  updateNoteDisp(noteNum);
+}
+
+function stopNote(noteNum, immediate = false) {
+  const voices = activeVoices.get(noteNum);
+  if (!voices) return;
+  const c = getCtx(), now = c.currentTime;
+
+  ['violin','viola'].forEach(instrKey => {
+    const v = voices[instrKey];
+    if (!v) return;
+    const rel = immediate ? 0.02 : P[instrKey].release;
+    v.envGain.gain.cancelScheduledValues(now);
+    v.envGain.gain.setValueAtTime(v.envGain.gain.value, now);
+    v.envGain.gain.exponentialRampToValueAtTime(0.0001, now + rel);
+    const t = now + rel + 0.06;
+    [v.osc1,v.osc2,v.osc3,v.nSrc,v.jitterLFO,v.vibLFO].forEach(n => { try{n.stop(t);}catch(e){} });
+  });
+
+  activeVoices.delete(noteNum);
+  if (!activeVoices.size) document.getElementById('note-disp').textContent = '—';
+}
+
+const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+function updateNoteDisp(n) {
+  document.getElementById('note-disp').textContent = NOTE_NAMES[n%12] + (Math.floor(n/12)-1);
+}
+
+// ── Contact slider ──
+document.getElementById('contact-slider').addEventListener('input', function() {
+  contactPt = parseFloat(this.value);
+  const labels = ['PONT','SUL P','MED','SUL T','TASTO'];
+  document.getElementById('contact-val').textContent = labels[Math.round(contactPt * 4)];
+  activeVoices.forEach(voices => {
+    ['violin','viola'].forEach(ik => {
+      const v = voices[ik];
+      if (!v || !v.ctLpf) return;
+      const sp = STRING_TYPES[stringType];
+      v.ctLpf.frequency.setTargetAtTime(700 + (1-contactPt)*(sp.cutoff-700), getCtx().currentTime, 0.05);
+    });
+  });
+});
+
+// ── String type ──
+document.querySelectorAll('.str-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.str-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    stringType = btn.dataset.type;
+    document.getElementById('fstat-string').textContent = STRING_TYPES[stringType].name;
+  });
+});
+
+// ── Mode ──
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    playMode = btn.dataset.mode;
+    document.getElementById('fstat-mode').textContent = btn.textContent;
+  });
+});
+
+// ── Instrument enable toggles ──
+['vn','va'].forEach(prefix => {
+  const key = prefix === 'vn' ? 'violin' : 'viola';
+  document.getElementById(`${prefix}-enable`).addEventListener('click', function() {
+    instrEnabled[key] = !instrEnabled[key];
+    this.classList.toggle('on', instrEnabled[key]);
+    document.getElementById(`fstat-${prefix}`).textContent = instrEnabled[key] ? 'ON' : 'OFF';
+  });
+});
+
+// ── Volume / pan sliders ──
+['vn','va'].forEach(prefix => {
+  const key = prefix === 'vn' ? 'violin' : 'viola';
+  document.getElementById(`${prefix}-vol-slider`).addEventListener('input', function() {
+    P[key].vol = parseFloat(this.value);
+    document.getElementById(`${prefix}-vol-val`).textContent = parseFloat(this.value).toFixed(2);
+  });
+  document.getElementById(`${prefix}-pan-slider`).addEventListener('input', function() {
+    const v = parseFloat(this.value);
+    P[key].pan = v;
+    const lbl = v < -0.01 ? `L${Math.round(-v*100)}` : v > 0.01 ? `R${Math.round(v*100)}` : 'C';
+    document.getElementById(`${prefix}-pan-val`).textContent = lbl;
+    activeVoices.forEach(voices => {
+      const vv = voices[key];
+      if (vv && vv.panner) vv.panner.pan.setTargetAtTime(v, getCtx().currentTime, 0.02);
+    });
+  });
+});
+
+// ── Hall reverb ──
+document.getElementById('rev-wet').addEventListener('input', function() {
+  const v = parseFloat(this.value);
+  document.getElementById('rev-wet-val').textContent = v.toFixed(2);
+  if (reverbWet) reverbWet.gain.value = v;
+  if (reverbDry) reverbDry.gain.value = 1 - v * 0.45;
+  if (reverbConv) buildReverb();
+});
+
+// ── Power ──
+document.getElementById('power-led').addEventListener('click', function() {
+  powered = !powered; this.classList.toggle('on', powered);
+  if (!powered) activeVoices.forEach((_, n) => stopNote(n));
+});
+
+// ── Keyboard ──
+const WHITE_KEYS  = [0,2,4,5,7,9,11];
+const BLACK_SLOTS = [1,3,null,6,8,10,null];
+const KB_WHITE = {'a':0,'s':1,'d':2,'f':3,'g':4,'h':5,'j':6,'k':7};
+const KB_BLACK = {'w':0,'e':1,'t':3,'y':4,'u':5};
+const kbEl = document.getElementById('keyboard');
+
+function buildKeyboard() {
+  kbEl.innerHTML = '';
+  const base = octave * 12 + 12;
+  for (let i = 0; i < 8; i++) {
+    const n = base + WHITE_KEYS[i % 7];
+    const wk = document.createElement('div');
+    wk.className = 'key white'; wk.dataset.note = n;
+    wk.innerHTML = `<span class="key-lbl">${['A','S','D','F','G','H','J','K'][i]}</span>`;
+    wk.style.height = '72px';
+    kbEl.appendChild(wk);
+  }
+  requestAnimationFrame(() => {
+    kbEl.querySelectorAll('.key.white').forEach((wk, i) => {
+      const slot = BLACK_SLOTS[i % 7];
+      if (slot == null) return;
+      const n = base + slot;
+      const bk = document.createElement('div');
+      bk.className = 'key black'; bk.dataset.note = n;
+      bk.style.left = (wk.offsetLeft + wk.offsetWidth * 0.6) + 'px';
+      const lbl = ['W','E','','T','Y','U',''][i];
+      if (lbl) bk.innerHTML = `<span class="key-lbl" style="bottom:5px;">${lbl}</span>`;
+      kbEl.appendChild(bk);
+    });
+    setupKeyMouse();
+  });
+}
+
+function setupKeyMouse() {
+  kbEl.querySelectorAll('.key').forEach(k => {
+    k.addEventListener('mousedown', e => {
+      e.preventDefault(); getCtx(); buildGraph();
+      const n = parseInt(k.dataset.note); playNote(n); k.classList.add('active');
+    });
+    k.addEventListener('mouseup', () => { const n=parseInt(k.dataset.note); stopNote(n); k.classList.remove('active'); });
+    k.addEventListener('mouseleave', () => { const n=parseInt(k.dataset.note); if(activeVoices.has(n)){stopNote(n);k.classList.remove('active');} });
+  });
+}
+
+document.addEventListener('keydown', e => {
+  if (e.repeat || e.target.tagName==='INPUT') return;
+  const key = e.key.toLowerCase();
+  if (key==='z'){octave=Math.max(0,octave-1);updateOctave();return;}
+  if (key==='x'){octave=Math.min(6,octave+1);updateOctave();return;}
+  getCtx(); buildGraph();
+  const base=octave*12+12; let n=null;
+  if (KB_WHITE[key]!==undefined) n = base+WHITE_KEYS[KB_WHITE[key]];
+  else if (KB_BLACK[key]!==undefined) { const s=BLACK_SLOTS[[0,1,null,3,4,5].indexOf(KB_BLACK[key])>=0?[0,1,null,3,4,5].indexOf(KB_BLACK[key]):KB_BLACK[key]]; if(s!=null)n=base+s; }
+  if (n!==null && !activeVoices.has(n)) { playNote(n); hiKey(n,true); }
+});
+document.addEventListener('keyup', e => {
+  const key=e.key.toLowerCase(); const base=octave*12+12; let n=null;
+  if (KB_WHITE[key]!==undefined) n=base+WHITE_KEYS[KB_WHITE[key]];
+  if (n!==null) { stopNote(n); hiKey(n,false); }
+});
+function hiKey(note,on){kbEl.querySelectorAll('.key').forEach(k=>{if(parseInt(k.dataset.note)===note)k.classList.toggle('active',on);});}
+
+// ── Octave wheel ──
+const OCT_MIN=0,OCT_MAX=6,SLOT_H=18;
+function buildOctWheel(){
+  const inner=document.getElementById('oct-wheel-inner'); inner.innerHTML='';
+  for(let o=OCT_MAX;o>=OCT_MIN;o--){
+    const s=document.createElement('div'); s.className='ow-slot'+(o===octave?' cur':'');
+    s.textContent='C'+o; s.dataset.oct=o; inner.appendChild(s);
+  }
+  scrollWheel();
+}
+function scrollWheel(){
+  const inner=document.getElementById('oct-wheel-inner');
+  const wH=document.getElementById('oct-wheel').clientHeight||72;
+  inner.style.transform=`translateY(${wH/2-SLOT_H/2-(OCT_MAX-octave)*SLOT_H}px)`;
+  inner.querySelectorAll('.ow-slot').forEach(s=>s.classList.toggle('cur',parseInt(s.dataset.oct)===octave));
+}
+function updateOctave(){scrollWheel();buildKeyboard();}
+(function(){
+  const wheel=document.getElementById('oct-wheel'); let sy=null,so=null;
+  wheel.addEventListener('mousedown',e=>{sy=e.clientY;so=octave;e.preventDefault();});
+  document.addEventListener('mousemove',e=>{if(sy===null)return;const d=Math.round((sy-e.clientY)/SLOT_H);const n=Math.max(OCT_MIN,Math.min(OCT_MAX,so+d));if(n!==octave){octave=n;updateOctave();}});
+  document.addEventListener('mouseup',()=>{sy=null;});
+  wheel.addEventListener('wheel',e=>{e.preventDefault();octave=Math.max(OCT_MIN,Math.min(OCT_MAX,octave+(e.deltaY>0?-1:1)));updateOctave();},{passive:false});
+  wheel.addEventListener('click',e=>{const s=e.target.closest('.ow-slot');if(s){octave=parseInt(s.dataset.oct);updateOctave();}});
+})();
+
+// ── Knob system ──
+function drawKnob(canvas) {
+  const W=canvas.width,H=canvas.height,c=canvas.getContext('2d');
+  c.clearRect(0,0,W,H);
+  const min=parseFloat(canvas.dataset.min),max=parseFloat(canvas.dataset.max),val=parseFloat(canvas.dataset.val);
+  const color=canvas.dataset.color||'#f07050';
+  const t=(val-min)/(max-min);
+  const cx=W/2,cy=H/2,r=Math.min(W,H)/2-3;
+  const sA=Math.PI*.75,eA=Math.PI*2.25,curA=sA+t*(eA-sA);
+  c.beginPath();c.arc(cx,cy,r-2,sA,eA);c.strokeStyle='#1a1820';c.lineWidth=3;c.lineCap='round';c.stroke();
+  for(let i=0;i<=10;i++){const a=sA+(i/10)*(eA-sA);c.beginPath();c.moveTo(cx+(r-5)*Math.cos(a),cy+(r-5)*Math.sin(a));c.lineTo(cx+(r-2)*Math.cos(a),cy+(r-2)*Math.sin(a));c.strokeStyle=i%5===0?'#2a2838':'#1c1c28';c.lineWidth=1;c.stroke();}
+  c.beginPath();c.arc(cx,cy,r-2,sA,curA);c.strokeStyle=color;c.lineWidth=2.5;c.lineCap='round';c.shadowColor=color;c.shadowBlur=5;c.stroke();c.shadowBlur=0;
+  const bg=c.createRadialGradient(cx-1,cy-1,1,cx,cy,r-6);bg.addColorStop(0,'#20202e');bg.addColorStop(1,'#12121c');
+  c.beginPath();c.arc(cx,cy,r-6,0,Math.PI*2);c.fillStyle=bg;c.fill();c.strokeStyle='#252535';c.lineWidth=.5;c.stroke();
+  c.beginPath();c.moveTo(cx+(r-13)*Math.cos(curA)*.2,cy+(r-13)*Math.sin(curA)*.2);c.lineTo(cx+(r-8)*Math.cos(curA),cy+(r-8)*Math.sin(curA));c.strokeStyle=color;c.lineWidth=1.5;c.stroke();
+  c.beginPath();c.arc(cx,cy,2,0,Math.PI*2);c.fillStyle=color+'55';c.fill();
+}
+
+function setupKnobs() {
+  document.querySelectorAll('canvas.knob').forEach(canvas => {
+    drawKnob(canvas);
+    let sy,sv2;
+    canvas.addEventListener('mousedown', e => {
+      sy=e.clientY; sv2=parseFloat(canvas.dataset.val); e.preventDefault();
+      const move=e2=>{
+        const min=parseFloat(canvas.dataset.min),max=parseFloat(canvas.dataset.max);
+        canvas.dataset.val=Math.max(min,Math.min(max,sv2+(sy-e2.clientY)*(max-min)/(e2.shiftKey?700:160)));
+        drawKnob(canvas); onKnobChange(canvas.id,parseFloat(canvas.dataset.val));
+      };
+      const up=()=>{document.removeEventListener('mousemove',move);document.removeEventListener('mouseup',up);};
+      document.addEventListener('mousemove',move);document.addEventListener('mouseup',up);
+    });
+  });
+}
+
+const KNOB_MAP = {
+  'vn-pressure': ['violin','pressure'], 'vn-speed':    ['violin','speed'],
+  'vn-rosin':    ['violin','rosin'],    'vn-vibdepth':  ['violin','vibDepth'],
+  'vn-vibrate':  ['violin','vibRate'],  'vn-vibdelay':  ['violin','vibDelay'],
+  'vn-attack':   ['violin','attack'],   'vn-release':   ['violin','release'],
+  'vn-body':     ['violin','body'],
+  'va-pressure': ['viola','pressure'],  'va-speed':     ['viola','speed'],
+  'va-rosin':    ['viola','rosin'],     'va-vibdepth':  ['viola','vibDepth'],
+  'va-vibrate':  ['viola','vibRate'],   'va-vibdelay':  ['viola','vibDelay'],
+  'va-attack':   ['viola','attack'],    'va-release':   ['viola','release'],
+  'va-body':     ['viola','body'],
+};
+
+function onKnobChange(id,val) {
+  const mapping = KNOB_MAP[id];
+  if (!mapping) return;
+  const [instrKey, param] = mapping;
+  P[instrKey][param] = val;
+  const displayId = 'v-'+id;
+  const el = document.getElementById(displayId);
+  if (el) el.textContent = parseFloat(val).toFixed(param==='vibDepth'||param==='vibRate'?1:2);
+  // Live update vibrato rate
+  if (param === 'vibRate') {
+    activeVoices.forEach(voices => {
+      const v = voices[instrKey];
+      if (v && v.vibLFO) v.vibLFO.frequency.value = val;
+    });
+  }
+}
+
+// ── Visualisations ──
+let animT = 0;
+
+function drawBodies() {
+  const canvas = document.getElementById('bodies-canvas');
+  const c = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  c.clearRect(0, 0, W, H);
+
+  const hasActive = activeVoices.size > 0;
+  animT += 0.04;
+
+  // Draw violin (left) and viola (right)
+  [
+    { cx:44,  color:'#e85030', label:'VN', isVn:true,  scale:0.82, enabled:instrEnabled.violin },
+    { cx:126, color:'#c07840', label:'VA', isVn:false, scale:1.0,  enabled:instrEnabled.viola  },
+  ].forEach(({cx, color, label, scale, enabled}) => {
+    c.save(); c.translate(cx, H/2); c.scale(scale, scale);
+    const glow = hasActive && enabled;
+
+    // Body outline — figure-8 shape
+    c.beginPath();
+    // Upper bout
+    c.moveTo(0, -46);
+    c.bezierCurveTo(30,  -46,  34, -26,  28, -14);
+    c.bezierCurveTo(38,  -10,  38,  10,  28,  14);
+    c.bezierCurveTo(34,   26,  30,  46,   0,  46);
+    c.bezierCurveTo(-30,  46, -34,  26, -28,  14);
+    c.bezierCurveTo(-38,  10, -38, -10, -28, -14);
+    c.bezierCurveTo(-34, -26, -30, -46,   0, -46);
+    c.closePath();
+
+    const woodGrd = c.createLinearGradient(-30, -46, 30, 46);
+    woodGrd.addColorStop(0,   glow ? '#3a2410' : '#221408');
+    woodGrd.addColorStop(0.4, glow ? '#5a3418' : '#3a2010');
+    woodGrd.addColorStop(0.6, glow ? color+'44' : color+'22');
+    woodGrd.addColorStop(1,   glow ? '#2a1a08' : '#181004');
+    c.fillStyle = woodGrd;
+    if (glow) { c.shadowColor = color; c.shadowBlur = 14; }
+    c.fill(); c.shadowBlur = 0;
+    c.strokeStyle = glow ? color+'aa' : '#4a3018'; c.lineWidth = 1.2; c.stroke();
+
+    // C-bouts
+    c.strokeStyle = '#0c0804'; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(-28,-14); c.lineTo(-28,14); c.stroke();
+    c.beginPath(); c.moveTo( 28,-14); c.lineTo( 28,14); c.stroke();
+
+    // f-holes (simplified)
+    [[-12,2],[12,2]].forEach(([fx,fy]) => {
+      c.strokeStyle = '#080604'; c.lineWidth = 1;
+      c.beginPath(); c.arc(fx, fy-10, 2.5, 0, Math.PI*2); c.stroke();
+      c.beginPath(); c.moveTo(fx, fy-8); c.lineTo(fx, fy+8); c.stroke();
+      c.beginPath(); c.arc(fx, fy+10, 3, 0, Math.PI*2); c.stroke();
+    });
+
+    // Strings
+    ['#666','#888','#aaa','#ccc'].forEach((col, i) => {
+      const sx = -6 + i*4;
+      c.strokeStyle = col; c.lineWidth = 0.8 - i*0.12;
+      c.beginPath(); c.moveTo(sx, -44); c.lineTo(sx, 44); c.stroke();
+    });
+
+    // Bridge
+    c.strokeStyle = '#c8a050'; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(-8,4); c.lineTo(8,4); c.stroke();
+
+    // Label
+    c.font = '7px DM Mono'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = enabled ? color : '#3a3020';
+    c.fillText(label, 0, 54);
+
+    c.restore();
+  });
+}
+
+function drawBow() {
+  const canvas = document.getElementById('bow-canvas');
+  if (!canvas) return;
+  const W = canvas.offsetWidth || 500; canvas.width = W;
+  const H = canvas.height;
+  const c = canvas.getContext('2d');
+  c.fillStyle = '#090a0f'; c.fillRect(0,0,W,H);
+
+  const mid = H/2;
+  const hasActive = activeVoices.size > 0;
+  animT;  // already incremented in drawBodies
+
+  // Draw two strings (violin top, viola bottom) with separate vibration
+  [{instrKey:'violin',y:mid-10,color:'#f07050',oct:1},{instrKey:'viola',y:mid+10,color:'#d89860',oct:0}].forEach(({instrKey,y,color,oct}) => {
+    if (!instrEnabled[instrKey]) return;
+    const p = P[instrKey];
+    const harmonic = playMode === 'harmonics' ? 2 : 1;
+    c.beginPath();
+    for (let x = 0; x < W; x++) {
+      const t = x / W;
+      const amp = hasActive ? Math.sin(t*Math.PI*harmonic)*(8+Math.sin(animT*p.vibRate*0.3)*p.vibDepth*0.18) : Math.sin(t*Math.PI)*2;
+      const wave = Math.sin(animT*10+t*Math.PI*harmonic*2)*amp*(hasActive?1:0.2);
+      x===0?c.moveTo(x,y+wave):c.lineTo(x,y+wave);
+    }
+    c.strokeStyle = hasActive?color:color+'44'; c.lineWidth = hasActive?1.5:0.8;
+    if (hasActive) { c.shadowColor=color; c.shadowBlur=4; }
+    c.stroke(); c.shadowBlur=0;
+  });
+
+  // Bow bar at contact point
+  const bowX = W * (0.84 - contactPt * 0.54);
+  const bW = 9 + (P.violin.pressure+P.viola.pressure)*0.5*5;
+  const bowGrd = c.createLinearGradient(bowX-bW/2,0,bowX+bW/2,0);
+  bowGrd.addColorStop(0,'transparent');
+  bowGrd.addColorStop(0.25,'rgba(200,130,40,0.5)');
+  bowGrd.addColorStop(0.5,'rgba(220,160,60,0.8)');
+  bowGrd.addColorStop(0.75,'rgba(200,130,40,0.5)');
+  bowGrd.addColorStop(1,'transparent');
+  c.fillStyle = bowGrd;
+  c.fillRect(bowX-bW/2, mid-24, bW, 48);
+
+  // Bridge and nut markers
+  c.strokeStyle='#2a2838';c.lineWidth=1;
+  c.beginPath();c.moveTo(W*.86,mid-16);c.lineTo(W*.86,mid+16);c.stroke();
+  c.beginPath();c.moveTo(W*.08,mid-16);c.lineTo(W*.08,mid+16);c.stroke();
+  c.fillStyle='#3a3850';c.font='7px DM Mono';c.textAlign='center';
+  c.fillText('BRIDGE',W*.86,mid+24);c.fillText('NUT',W*.08,mid+24);
+}
+
+function drawScope() {
+  const canvas = document.getElementById('scope-canvas');
+  const c = canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height;
+  c.fillStyle='#090a0f';c.fillRect(0,0,W,H);
+  c.strokeStyle='#181828';c.lineWidth=.5;
+  for(let i=1;i<4;i++){c.beginPath();c.moveTo(W*i/4,0);c.lineTo(W*i/4,H);c.stroke();}
+  for(let i=1;i<4;i++){c.beginPath();c.moveTo(0,H*i/4);c.lineTo(W,H*i/4);c.stroke();}
+
+  if (!analyser||!activeVoices.size) {
+    c.beginPath();c.moveTo(0,H/2);c.lineTo(W,H/2);c.strokeStyle='#20202e';c.lineWidth=1;c.stroke();
+    requestAnimationFrame(drawScope);return;
+  }
+  const buf=new Float32Array(analyser.fftSize);
+  analyser.getFloatTimeDomainData(buf);
+  c.beginPath();
+  const step=buf.length/W;
+  for(let x=0;x<W;x++){const y=(1-buf[Math.floor(x*step)]*.85)*H/2;x===0?c.moveTo(x,y):c.lineTo(x,y);}
+  const sg=c.createLinearGradient(0,0,W,0);
+  sg.addColorStop(0,'#f07050');sg.addColorStop(0.5,'#d89860');sg.addColorStop(1,'#f07050');
+  c.strokeStyle=sg;c.lineWidth=1.5;c.shadowColor='#f07050';c.shadowBlur=4;c.stroke();c.shadowBlur=0;
+  requestAnimationFrame(drawScope);
+}
+
+function animLoop(){
+  animT += 0.04;
+  drawBodies();
+  drawBow();
+  requestAnimationFrame(animLoop);
+}
+
+// ── Init ──
+function init(){
+  setupKnobs();
+  buildKeyboard();
+  buildOctWheel();
+  drawScope();
+  animLoop();
+}
+
+init();
+</script>
+</body>
+</html>
